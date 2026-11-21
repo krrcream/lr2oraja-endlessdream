@@ -209,7 +209,6 @@ public class SPDPConvertModifier extends PatternModifier {
         }
     }
 
-    /** 构建每个 lane 上长键占用的时间区间。 */
     private void buildLnSpans() {
         for (int i = 0; i < 16; i++) {
             lnSpans[i] = new ArrayList<>();

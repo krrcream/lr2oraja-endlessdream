@@ -18,16 +18,15 @@ import bms.model.TimeLine;
  * <p>时长取 {@link BMSModel#getLastTime()}（最后一个有数据的 TimeLine），比 Python 补到小节末尾的口径略短，
  * 因此每秒类指标会略偏高，属于已接受的近似。</p>
  *
- * <p>2026-10-31 起 CHORD／CHARGE／SO-FLAN 三条改用 7545 张官方真值重新标定的算法，
- * 并按谱面风格选 SP／DP 断点；PEAK 的窗口由 4 秒放宽到 4.18 秒。详见 IIDX_Radar_7Axis.md。</p>
+ * <p>CHORD／CHARGE／SO-FLAN 三条按 7545 张官方真值标定，并按谱面风格选 SP／DP 断点；
+ * PEAK 的窗口为 4.18 秒。详见 IIDX_Radar_7Axis.md。</p>
  *
- * <p>第七轴 STREAM 是我们自造的（IIDX 没有这一轴），2026-10-29 按用户要求停用，算法以注释形式保留在本类里。</p>
+ * <p>第七轴 STREAM 是自造轴（IIDX 没有这一轴），当前停用，算法以注释形式保留在本类里。</p>
  *
  * @author endlessdream
  */
 public final class ChartRadarCalculator {
 
-	/** 轴数 */
 	public static final int AXIS_COUNT = 6;
 
 	/** 轴标签，顺时针从正上方开始 */
@@ -49,7 +48,7 @@ public final class ChartRadarCalculator {
 	private static final long PEAK_WINDOW_MICRO = 4180000L;
 
 	/*
-	 * 以下四项是已停用的 STREAM 轴参数（第七轴由我们自己定义，2026-10-29 按用户要求停用，保留备查）：
+	 * 以下四项是已停用的 STREAM 轴参数，保留备查：
 	 * 连打窗口半宽 0.75 拍换算成秒即 45 / BPM，阈值为窗口内加权每秒音符数。
 	 */
 	private static final double STREAM_HALF_WINDOW_NUMERATOR = 45.0;
@@ -90,9 +89,7 @@ public final class ChartRadarCalculator {
 		return mode == Mode.BEAT_7K || mode == Mode.BEAT_14K;
 	}
 
-	/**
-	 * 计算六轴数值，顺序与 {@link #AXIS_LABELS} 一致。
-	 */
+	/** 顺序与 {@link #AXIS_LABELS} 一致 */
 	public static float[] compute(BMSModel model) {
 		final Mode mode = model.getMode();
 		final int lanes = mode.key;

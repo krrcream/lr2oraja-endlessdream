@@ -65,7 +65,7 @@ public final class ChartRadarSettings {
 		return data;
 	}
 
-	/** 取某个画面的坐标数组，槽位与 {@link ChartRadarOverlay} 的约定一致 */
+	/** 槽位与 {@link ChartRadarOverlay} 的约定一致 */
 	public static float[] position(int slot) {
 		final Data settings = get();
 		switch (slot) {
@@ -78,7 +78,6 @@ public final class ChartRadarSettings {
 		}
 	}
 
-	/** 把某个画面的坐标写回设置 */
 	public static void setPosition(int slot, float x, float y) {
 		final Data settings = get();
 		switch (slot) {
@@ -98,7 +97,7 @@ public final class ChartRadarSettings {
 		markDirty();
 	}
 
-	/** 取某个画面的尺寸（占窗口高度的百分比） */
+	/** 占窗口高度的百分比 */
 	public static float size(int slot) {
 		final Data settings = get();
 		switch (slot) {
@@ -111,7 +110,6 @@ public final class ChartRadarSettings {
 		}
 	}
 
-	/** 把某个画面的尺寸写回设置 */
 	public static void setSize(int slot, float percent) {
 		final Data settings = get();
 		final float value = clamp(percent, 5.0f, 60.0f);
