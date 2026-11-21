@@ -34,8 +34,6 @@ public final class ChartViewer {
 
 	/** 左侧标尺栏宽度：小节号与 BPM/STOP 标记 */
 	private static final float GUTTER_WIDTH = 52f;
-	/** 双人谱两侧之间的空隙 */
-	private static final float BLOCK_GAP = 14f;
 
 	private static final ImBoolean VISIBLE = new ImBoolean(false);
 	private static final ImBoolean BY_TIME = new ImBoolean(false);
@@ -326,16 +324,29 @@ public final class ChartViewer {
 		final float chartLeft = x0 + GUTTER_WIDTH;
 		final float chartWidth = Math.max(40f, width - GUTTER_WIDTH);
 		final int blocks = data.blockStarts.length;
-		final float blockWidth = (chartWidth - BLOCK_GAP * (blocks - 1)) / blocks;
 
 		final boolean[] visible = new boolean[data.displayLanes.length];
 		final float[] blockWeight = new float[blocks];
+		float totalVisible = 0f;
+		int drawnBlocks = 0;
 		for (int c = 0; c < visible.length; c++) {
 			visible[c] = !HIDE_EMPTY.get() || data.laneUsed[c];
 			if (visible[c]) {
 				blockWeight[blockOf(c)] += data.laneWeights[c];
+				totalVisible += data.laneWeights[c];
 			}
 		}
+		for (float weight : blockWeight) {
+			if (weight > 0f) {
+				drawnBlocks++;
+			}
+		}
+
+		// 双人谱中间留出一个皿的宽度：皿的权重是 1.4
+		final float gap = drawnBlocks > 1
+				? ChartViewData.SCRATCH_WEIGHT * chartWidth / (totalVisible + ChartViewData.SCRATCH_WEIGHT)
+				: 0f;
+		final float usableWidth = chartWidth - gap * Math.max(0, drawnBlocks - 1);
 
 		final float[] left = new float[visible.length];
 		final float[] right = new float[visible.length];
@@ -344,6 +355,7 @@ public final class ChartViewer {
 			if (blockWeight[b] <= 0f) {
 				continue;
 			}
+			final float blockWidth = usableWidth * blockWeight[b] / totalVisible;
 			float cursor = blockX;
 			for (int c = 0; c < visible.length; c++) {
 				if (!visible[c] || blockOf(c) != b) {
@@ -354,7 +366,7 @@ public final class ChartViewer {
 				right[c] = cursor + laneWidth;
 				cursor += laneWidth;
 			}
-			blockX += blockWidth + BLOCK_GAP;
+			blockX += blockWidth + gap;
 		}
 
 		drawLaneBackgrounds(drawList, visible, left, right, y0, bottom);
