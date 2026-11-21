@@ -44,8 +44,6 @@ public class GaugeTrainer {
 	private static final boolean[] ENABLED = new boolean[GAUGE_COUNT];
 
 	/**
-	 * 读取指定槽位的 IIDX 血条是否启用。
-	 *
 	 * @param slot GrooveGauge 的槽位编号
 	 * @return 槽位越界时返回 false
 	 */
@@ -53,12 +51,6 @@ public class GaugeTrainer {
 		return slot >= 0 && slot < ENABLED.length && ENABLED[slot];
 	}
 
-	/**
-	 * 设置指定槽位的 IIDX 血条开关。
-	 *
-	 * @param slot GrooveGauge 的槽位编号
-	 * @param enabled 是否启用
-	 */
 	public static void setEnabled(int slot, boolean enabled) {
 		if (slot >= 0 && slot < ENABLED.length) {
 			ENABLED[slot] = enabled;
@@ -66,8 +58,6 @@ public class GaugeTrainer {
 	}
 
 	/**
-	 * 是否有任一槽位的 IIDX 血条处于启用状态。
-	 *
 	 * 判定与具体谱面无关，因为启用哪个槽位是玩家的开关，而本次实际生效的槽位要到
 	 * {@link #apply} 时才由上游的 GrooveGauge 决定。
 	 *

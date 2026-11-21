@@ -93,9 +93,6 @@ public class LDJChartRef {
 		return difficulty;
 	}
 
-	/**
-	 * 虚拟谱面的路径表示
-	 */
 	public String getPath() {
 		return SCHEME + songId + "/" + difficulty.getToken();
 	}
@@ -105,16 +102,11 @@ public class LDJChartRef {
 		return getPath();
 	}
 
-	/**
-	 * 判断是否为虚拟路径
-	 */
 	public static boolean isLDJPath(String path) {
 		return path != null && path.startsWith(SCHEME);
 	}
 
-	/**
-	 * 解析虚拟路径，格式非法时返回 null
-	 */
+	/** 格式非法时返回 null */
 	public static LDJChartRef parse(String path) {
 		if (!isLDJPath(path)) {
 			return null;
@@ -133,8 +125,6 @@ public class LDJChartRef {
 	}
 
 	/**
-	 * 转换为显示用 ID.
-	 *
 	 * 与 iidx2bms 的 search_engine._display_song_id 采用相同规则
 	 * (4 位的 ID 在开头补 '0' 变为 5 位，其余保持原样).
 	 * 转换侧会根据该显示 ID 拼装素材文件名，因此规则一旦出现偏差，

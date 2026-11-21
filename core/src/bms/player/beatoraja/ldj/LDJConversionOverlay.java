@@ -22,9 +22,6 @@ import imgui.flag.ImGuiWindowFlags;
  */
 public class LDJConversionOverlay {
 
-	/**
-	 * 覆盖层的宽度(px)
-	 */
 	private static final float WIDTH = 480.0f;
 
 	private static volatile boolean visible = false;
@@ -41,9 +38,7 @@ public class LDJConversionOverlay {
 	private LDJConversionOverlay() {
 	}
 
-	/**
-	 * 转换开始时显示进度(UI 线程)
-	 */
+	/** 只能从 UI 线程调用 */
 	public static void show(String songTitle) {
 		title = songTitle != null ? songTitle : "";
 		progress = 0;
@@ -51,17 +46,13 @@ public class LDJConversionOverlay {
 		visible = true;
 	}
 
-	/**
-	 * 更新进度(由转换线程调用)
-	 */
+	/** 从转换线程调用 */
 	public static void update(int percent, String message) {
 		progress = percent;
 		stage = message != null ? message : "";
 	}
 
-	/**
-	 * 隐藏进度显示(UI 线程)
-	 */
+	/** 只能从 UI 线程调用 */
 	public static void hide() {
 		visible = false;
 		progress = -1;

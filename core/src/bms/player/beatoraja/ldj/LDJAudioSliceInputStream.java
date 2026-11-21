@@ -17,10 +17,8 @@ import java.nio.file.StandardOpenOption;
  */
 public final class LDJAudioSliceInputStream extends InputStream {
 
-	/** 已打开的容器通道 */
 	private final FileChannel channel;
 
-	/** 区间字节数 */
 	private final long size;
 
 	/** 相对区间起点已读的字节数 */

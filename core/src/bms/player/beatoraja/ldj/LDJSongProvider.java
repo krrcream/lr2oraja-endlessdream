@@ -165,16 +165,10 @@ public class LDJSongProvider {
 		return song;
 	}
 
-	/**
-	 * 委托给 {@link LDJChartRef#isLDJPath(String)}
-	 */
 	public static boolean isLDJPath(String path) {
 		return LDJChartRef.isLDJPath(path);
 	}
 
-	/**
-	 * 委托给 {@link LDJChartRef#parse(String)}
-	 */
 	public static LDJChartRef parsePath(String path) {
 		return LDJChartRef.parse(path);
 	}
