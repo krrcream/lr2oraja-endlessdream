@@ -18,7 +18,6 @@ import imgui.flag.ImGuiWindowFlags;
  */
 public final class ChartRadarOverlay {
 
-	/** 三个画面槽位 */
 	public static final int SLOT_SELECT = 0;
 	public static final int SLOT_PLAY = 1;
 	public static final int SLOT_RESULT = 2;

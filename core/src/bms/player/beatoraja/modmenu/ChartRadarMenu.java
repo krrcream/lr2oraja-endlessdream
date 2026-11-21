@@ -50,7 +50,6 @@ public class ChartRadarMenu {
 				+ "The highest axis gets a gold star.");
 	}
 
-	/** 设置窗口内容 */
 	public static void show(ImBoolean showFlag) {
 		final ChartRadarSettings.Data settings = ChartRadarSettings.get();
 		// 每帧先把设置同步进控件，再按控件改动写回
