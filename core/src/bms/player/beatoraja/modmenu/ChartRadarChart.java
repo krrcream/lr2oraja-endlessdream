@@ -17,7 +17,6 @@ import imgui.ImVec2;
  */
 public final class ChartRadarChart {
 
-	/** 轴的满值 */
 	private static final float AXIS_MAX = 200.0f;
 
 	/** 网格圈数，最外圈是白色粗框，里面三圈是白色半透明细框 */
@@ -209,7 +208,6 @@ public final class ChartRadarChart {
 		return -Math.PI / 2.0 + 2.0 * Math.PI * index / axes;
 	}
 
-	/** 按缩放后的字号测量文字尺寸 */
 	private static ImVec2 measure(String text) {
 		final ImVec2 base = ImGui.calcTextSize(text);
 		return new ImVec2(base.x * TEXT_SCALE, base.y * TEXT_SCALE);
