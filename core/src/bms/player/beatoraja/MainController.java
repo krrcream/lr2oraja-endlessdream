@@ -576,6 +576,7 @@ public class MainController {
 		SkinMenu.init(this, player);
 		SongManagerMenu.injectMusicSelector(selector);
 		ChartRadarMenu.init(this);
+		ChartViewer.init(this);
 	}
 
 	private void triggerLnWarning() {
@@ -838,10 +839,12 @@ public class MainController {
 		PlayModeConfig.MouseScratchConfig config = player.getPlayConfig(player.getMode())
 				.getKeyboardConfig()
 				.getMouseScratchConfig();
+        // 谱面窗口与 F5 菜单一样需要正常光标，打开时不要抓住鼠标
+        final boolean cursorFree = getShowModMenu() || ChartViewer.isOpen();
         if (config.isMouseScratchEnabled()) {
-			Gdx.input.setCursorCatched(!getShowModMenu());
+			Gdx.input.setCursorCatched(!cursorFree);
 		}
-		else if (!getShowModMenu() && current instanceof BMSPlayer) {
+		else if (!cursorFree && current instanceof BMSPlayer) {
 			Gdx.input.setCursorCatched(time > mouseMovedTime + 2000);
 		} else {
 			Gdx.input.setCursorCatched(false);
