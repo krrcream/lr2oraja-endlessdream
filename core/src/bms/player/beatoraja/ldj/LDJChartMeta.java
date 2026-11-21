@@ -79,9 +79,7 @@ public class LDJChartMeta {
 		return volume;
 	}
 
-	/**
-	 * 指定难度的等级，未收录时为0
-	 */
+	/** 难度为 null 或未收录时返回 0 */
 	public int getLevel(Difficulty difficulty) {
 		if (difficulty == null) {
 			return 0;
@@ -112,9 +110,6 @@ public class LDJChartMeta {
 		}
 	}
 
-	/**
-	 * 指定难度的谱面是否存在
-	 */
 	public boolean hasChart(Difficulty difficulty) {
 		return getLevel(difficulty) > 0;
 	}

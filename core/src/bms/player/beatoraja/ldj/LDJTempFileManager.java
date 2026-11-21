@@ -163,9 +163,6 @@ public class LDJTempFileManager {
 		}
 	}
 
-	/**
-	 * 删除所有工作目录
-	 */
 	public void clearSession() {
 		deleteRecursively(sessionDir);
 	}

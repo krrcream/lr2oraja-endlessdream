@@ -53,7 +53,6 @@ public final class LDJAudioIndex {
 		return songId;
 	}
 
-	/** 返回容器列表（只读） */
 	public List<Container> getContainers() {
 		return containers;
 	}
@@ -71,7 +70,6 @@ public final class LDJAudioIndex {
 		return wav.get(filename);
 	}
 
-	/** 键音条目数 */
 	public int getWavCount() {
 		return wav.size();
 	}
