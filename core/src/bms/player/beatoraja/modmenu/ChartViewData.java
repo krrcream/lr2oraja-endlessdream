@@ -22,6 +22,9 @@ import bms.model.TimeLine;
  */
 public final class ChartViewData {
 
+	/** 皿的轨道宽度权重：白键 1.0、蓝键 0.8，皿比白键宽 */
+	public static final float SCRATCH_WEIGHT = 1.4f;
+
 	/** 普通单点音符 */
 	public static final int NOTE_NORMAL = 0;
 	/** 长条，endBeat / endMicro 有效 */
@@ -215,9 +218,9 @@ public final class ChartViewData {
 	}
 
 	/**
-	 * 显示列顺序：每名玩家一侧先放皿，再放其余键。
+	 * 显示列顺序：两侧的皿都放在各自的最外侧。
 	 *
-	 * <p>与 beatoraja 默认皮肤的坐标一致：单人谱皿在最左，双人谱两侧的皿分别在最左和最右。</p>
+	 * <p>单人谱皿在最左；双人谱第一侧皿在最左、第二侧皿在最右，与 beatoraja 默认皮肤一致。</p>
 	 */
 	public static int[] buildDisplayLanes(Mode mode) {
 		final int player = Math.max(1, mode.player);
@@ -226,14 +229,25 @@ public final class ChartViewData {
 		int index = 0;
 		for (int side = 0; side < player; side++) {
 			final int base = side * perSide;
-			for (int lane = base; lane < base + perSide && lane < mode.key; lane++) {
-				if (mode.isScratchKey(lane)) {
+			final int end = Math.min(base + perSide, mode.key);
+			// 第一侧皿在前（靠左），其余侧皿在后（靠右）
+			if (side == 0) {
+				for (int lane = base; lane < end; lane++) {
+					if (mode.isScratchKey(lane)) {
+						order[index++] = lane;
+					}
+				}
+			}
+			for (int lane = base; lane < end; lane++) {
+				if (!mode.isScratchKey(lane)) {
 					order[index++] = lane;
 				}
 			}
-			for (int lane = base; lane < base + perSide && lane < mode.key; lane++) {
-				if (!mode.isScratchKey(lane)) {
-					order[index++] = lane;
+			if (side != 0) {
+				for (int lane = base; lane < end; lane++) {
+					if (mode.isScratchKey(lane)) {
+						order[index++] = lane;
+					}
 				}
 			}
 		}
@@ -246,7 +260,7 @@ public final class ChartViewData {
 		for (int c = 0; c < display.length; c++) {
 			final int lane = display[c];
 			if (mode.isScratchKey(lane)) {
-				weights[c] = 1.4f;
+				weights[c] = SCRATCH_WEIGHT;
 			} else {
 				weights[c] = (lane % perSide) % 2 == 0 ? 1.0f : 0.8f;
 			}
