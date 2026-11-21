@@ -193,6 +193,8 @@ public class ImGuiRenderer {
             ChartRadarMenu.show(SHOW_CHART_RADAR_SETTINGS);
         }
 
+        // 谱面窗口是普通窗口，放在通知之前，让提示盖在它上面
+        ChartViewer.render();
         ImGuiNotify.renderNotifications();
         LDJConversionOverlay.render();
     }
