@@ -441,6 +441,12 @@ public class BMSPlayer extends MainState {
 				if(playinfo.randomoption2seed != -1) {
 					pm.setSeed(playinfo.randomoption2seed);
 				} else {
+					if (RandomTrainer.isActive() && RandomTrainer.isDpMode()
+							&& model.getMode() == Mode.BEAT_14K && RandomTrainer.getRandomSeedMap() != null) {
+						HashMap<Integer, Long> seedmap = RandomTrainer.getRandomSeedMap();
+						logger.info("RandomTrainer: Enabled for DP 2P, modifying random seed");
+						pm.setSeed(seedmap.get(Integer.parseInt(RandomTrainer.getLaneOrder2())));
+					}
 					playinfo.randomoption2seed = pm.getSeed();
 				}
 				mods.add(pm);
@@ -458,7 +464,9 @@ public class BMSPlayer extends MainState {
 					logger.info("Ghost battle - fixing lane pattern to {}", pattern);
 					pm.setSeed(seedmap.get(pattern));
                 }
-                else if (RandomTrainer.isActive() && model.getMode() == Mode.BEAT_7K && RandomTrainer.getRandomSeedMap() != null) {
+                else if (RandomTrainer.isActive() && RandomTrainer.getRandomSeedMap() != null
+                        && (model.getMode() == Mode.BEAT_7K
+                        || (RandomTrainer.isDpMode() && model.getMode() == Mode.BEAT_14K))) {
 					HashMap<Integer, Long> seedmap = RandomTrainer.getRandomSeedMap();
 					logger.info("RandomTrainer: Enabled, modifying random seed");
 					pm.setSeed(seedmap.get(Integer.parseInt(RandomTrainer.getLaneOrder())));
