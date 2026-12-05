@@ -29,7 +29,7 @@ public class TimbreConverterMenu {
             }
             ImGui.checkbox("Enable", ENABLED);
             TimbreConverter.setEnabled(ENABLED.get());
-            ImGui.textDisabled("Applies to audio loaded after enabling.");
+            ImGui.textDisabled("Applies to chart keysounds loaded after enabling.");
             ImGui.textDisabled(">5 s audio is processed without Demucs stem separation.");
         }
         ImGui.end();
