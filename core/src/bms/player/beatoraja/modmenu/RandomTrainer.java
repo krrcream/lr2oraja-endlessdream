@@ -9,10 +9,12 @@ import org.slf4j.LoggerFactory;
 public class RandomTrainer {
     private static final Logger logger = LoggerFactory.getLogger(RandomTrainer.class);
     private static String laneOrder = "1234567";
+    private static String laneOrder2 = "1234567";
     private static ArrayList<Character> lanesToRandom = new ArrayList<>();
 
     private static boolean blackWhitePermute;
     private static boolean active;
+    private static boolean dpMode;
 
     private static final ArrayList<Boolean> laneMask = new ArrayList<>(Arrays.asList(false, false, false, false, false, false, false));
 
@@ -36,10 +38,21 @@ public class RandomTrainer {
     }
 
     public static String getLaneOrder() {
+        laneOrder = applyPermutations(laneOrder);
+        return laneOrder;
+    }
+
+    /** DP 右侧（2P）使用的车道顺序；随机标记与左侧共用。 */
+    public static String getLaneOrder2() {
+        laneOrder2 = applyPermutations(laneOrder2);
+        return laneOrder2;
+    }
+
+    private static String applyPermutations(String order) {
         if (blackWhitePermute) {
             List<Character> black = new ArrayList<Character>();
             List<Character> white = new ArrayList<Character>();
-            laneOrder.chars()
+            order.chars()
                     .mapToObj(Character::toChars)
                     .map(cs -> cs[0])
                     .forEach(c -> {
@@ -52,28 +65,27 @@ public class RandomTrainer {
             Collections.shuffle(black);
             Collections.shuffle(white);
 
-            StringBuilder newLaneOrder = new StringBuilder(laneOrder);
-            for (int i = 0; i < laneOrder.length(); i++) {
-                char current = laneOrder.charAt(i);
+            StringBuilder newLaneOrder = new StringBuilder(order);
+            for (int i = 0; i < order.length(); i++) {
+                char current = order.charAt(i);
                 if ((Character.getNumericValue(current) % 2) == 0) {
                     newLaneOrder.setCharAt(i, black.remove(0));
                 } else {
                     newLaneOrder.setCharAt(i, white.remove(0));
                 }
             }
-            laneOrder = newLaneOrder.toString();
+            order = newLaneOrder.toString();
         }
 
         ArrayList<Character> shuffledLanes = new ArrayList<>(lanesToRandom);
         Collections.shuffle(shuffledLanes);
-        StringBuilder newLaneOrder = new StringBuilder(laneOrder);
-        for (int i = 0; i < laneOrder.length(); i++) {
-            if (lanesToRandom.contains(laneOrder.charAt(i))) {
+        StringBuilder newLaneOrder = new StringBuilder(order);
+        for (int i = 0; i < order.length(); i++) {
+            if (lanesToRandom.contains(order.charAt(i))) {
                 newLaneOrder.setCharAt(i, shuffledLanes.remove(0));
             }
         }
-        laneOrder = newLaneOrder.toString();
-        return laneOrder;
+        return newLaneOrder.toString();
     }
 
     public static boolean isLaneToRandom(char lane) {return lanesToRandom.contains(lane);}
@@ -98,9 +110,21 @@ public class RandomTrainer {
         RandomTrainer.blackWhitePermute = blackWhitePermute;
     }
 
+    /** DP 开关：开启后左右两侧各自使用一份 1-7 顺序。 */
+    public static boolean isDpMode() {
+        return dpMode;
+    }
+
+    public static void setDpMode(boolean dpMode) {
+        RandomTrainer.dpMode = dpMode;
+    }
 
     public static void setLaneOrder(String number) {
         laneOrder = number;
+    }
+
+    public static void setLaneOrder2(String number) {
+        laneOrder2 = number;
     }
 
     public static ArrayDeque<RandomHistoryEntry> getRandomHistory() {

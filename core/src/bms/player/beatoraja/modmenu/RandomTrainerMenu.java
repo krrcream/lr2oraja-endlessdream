@@ -18,6 +18,11 @@ public class RandomTrainerMenu {
 
     private static ArrayList<String> LANE_ORDER = new ArrayList<>(Arrays.asList("1","2","3","4","5","6","7"));
 
+    private static ImBoolean DP_MODE = new ImBoolean(false);
+
+    /** DP 右侧（2P）使用的车道顺序，只在 DP 开关打开时显示和生效。 */
+    private static ArrayList<String> LANE_ORDER_2 = new ArrayList<>(Arrays.asList("1","2","3","4","5","6","7"));
+
     private static final ImBoolean TRACK_RAN_WHEN_DISABLED = new ImBoolean(false);
 
 
@@ -74,10 +79,17 @@ public class RandomTrainerMenu {
             }
 
             RandomTrainer.setActive(RANDOM_TRAINER_ENABLED.get());
+            RandomTrainer.setDpMode(DP_MODE.get());
             if (RANDOM_TRAINER_ENABLED.get()) {
                 String currentUILaneOrder = String.join("", LANE_ORDER);
                 if (currentUILaneOrder != RandomTrainer.getLaneOrder()) {
                     RandomTrainer.setLaneOrder(currentUILaneOrder);
+                }
+                if (DP_MODE.get()) {
+                    String currentUILaneOrder2 = String.join("", LANE_ORDER_2);
+                    if (currentUILaneOrder2 != RandomTrainer.getLaneOrder2()) {
+                        RandomTrainer.setLaneOrder2(currentUILaneOrder2);
+                    }
                 }
             }
         }
@@ -123,6 +135,11 @@ public class RandomTrainerMenu {
     }
 
     private static void dragAndDropKeyDisplay() {
+        ImGui.checkbox("DP", DP_MODE);
+        ImGui.sameLine();
+        helpMarker("Show a second 1-7 row for DP. The left row drives the 1P side and the right row drives the 2P side.\n\n"
+                + "Only BEAT-14K charts are affected, and only when the play option is RANDOM.");
+
         ImGui.text("Random Select");
         ImGui.sameLine();
 //        ImGui.pushStyleColor(ImGuiCol.Text, ImColor.rgb(196,196,196));
@@ -130,14 +147,28 @@ public class RandomTrainerMenu {
 //        ImGui.popStyleColor();
         helpMarker("Drag and drop to reorder lanes, right click to toggle random.");
         ImGui.newLine();
-        for(int i = 0; i < LANE_ORDER.size(); i++) {
+        if (DP_MODE.get()) {
+            ImGui.text("1P");
+            drawLaneRow(LANE_ORDER, 0);
+            ImGui.newLine();
+            ImGui.text("2P");
+            drawLaneRow(LANE_ORDER_2, 1);
+        } else {
+            drawLaneRow(LANE_ORDER, 0);
+        }
+    }
+
+    /** 画一行 1-7 车道按钮；row 用来隔离两行之间的控件 ID 和拖放载荷。 */
+    private static void drawLaneRow(ArrayList<String> laneOrder, int row) {
+        for(int i = 0; i < laneOrder.size(); i++) {
+            ImGui.pushID(row);
             ImGui.pushID(i);
             ImGui.sameLine();
-            boolean toRandom = RandomTrainer.isLaneToRandom(LANE_ORDER.get(i).charAt(0));
+            boolean toRandom = RandomTrainer.isLaneToRandom(laneOrder.get(i).charAt(0));
             if (toRandom) {
                 ImGui.pushStyleColor(ImGuiCol.Button, ImColor.rgb(180,100,140));
                 ImGui.pushStyleColor(ImGuiCol.Text, ImColor.rgb(230,230,230));
-            } else if (Integer.parseInt(LANE_ORDER.get(i)) % 2 == 0) {
+            } else if (Integer.parseInt(laneOrder.get(i)) % 2 == 0) {
                 ImGui.pushStyleColor(ImGuiCol.Button, ImColor.rgb(0,0,139));
                 ImGui.pushStyleColor(ImGuiCol.Text, ImColor.rgb(230,230,230));
             } else {
@@ -149,51 +180,67 @@ public class RandomTrainerMenu {
             } else if (toRandom) {
                 ImGui.button("?", 50, 80);
             } else {
-                ImGui.button(LANE_ORDER.get(i), 50, 80);
+                ImGui.button(laneOrder.get(i), 50, 80);
             }
 
             ImGui.popStyleColor(2);
 
+            final String payloadType = "RT_LANE_MEMBER_" + row;
             if (ImGui.beginDragDropSource(ImGuiDragDropFlags.None)) {
-                ImGui.setDragDropPayload("RT_LANE_MEMBER", (Object) i);
+                ImGui.setDragDropPayload(payloadType, (Object) i);
                 ImGui.endDragDropSource();
             }
             if (ImGui.beginDragDropTarget()) {
-                if (ImGui.acceptDragDropPayload("RT_LANE_MEMBER", Integer.class) != null) {
-                    int payload_i = ImGui.acceptDragDropPayload("RT_LANE_MEMBER");
+                if (ImGui.acceptDragDropPayload(payloadType, Integer.class) != null) {
+                    int payload_i = ImGui.acceptDragDropPayload(payloadType);
 
-                    Collections.swap(LANE_ORDER, i, payload_i);
+                    Collections.swap(laneOrder, i, payload_i);
                 }
 
                 ImGui.endDragDropTarget();
             }
             if (ImGui.isItemClicked(1)) {
                 if (toRandom) {
-                    RandomTrainer.removeLaneToRandom(LANE_ORDER.get(i).charAt(0));
+                    RandomTrainer.removeLaneToRandom(laneOrder.get(i).charAt(0));
                 } else {
-                    RandomTrainer.setLaneToRandom(LANE_ORDER.get(i).charAt(0));
+                    RandomTrainer.setLaneToRandom(laneOrder.get(i).charAt(0));
                 }
             }
+            ImGui.popID();
             ImGui.popID();
 
         }
     }
 
     private static void changeLaneOrder(String random) {
-        for (int i = 0; i < LANE_ORDER.size(); i++) {
-            LANE_ORDER.set(i, String.valueOf(random.charAt(i)));
-        };
+        applyLaneOrder(LANE_ORDER, random);
+        if (DP_MODE.get()) {
+            applyLaneOrder(LANE_ORDER_2, random);
+        }
+    }
+
+    private static void applyLaneOrder(ArrayList<String> laneOrder, String random) {
+        for (int i = 0; i < laneOrder.size(); i++) {
+            laneOrder.set(i, String.valueOf(random.charAt(i)));
+        }
     }
 
     private static String getLaneOrder() {
         return String.join("", LANE_ORDER);
     }
 
+    private static String getLaneOrder2() {
+        return String.join("", LANE_ORDER_2);
+    }
+
     /**
      * 1234567 -> 7654321
      */
     public static void mirrorLaneOrder() {
-        changeLaneOrder(new StringBuilder(getLaneOrder()).reverse().toString());
+        applyLaneOrder(LANE_ORDER, new StringBuilder(getLaneOrder()).reverse().toString());
+        if (DP_MODE.get()) {
+            applyLaneOrder(LANE_ORDER_2, new StringBuilder(getLaneOrder2()).reverse().toString());
+        }
     }
 
     /**
@@ -202,7 +249,11 @@ public class RandomTrainerMenu {
      */
     public static void shiftLeftLaneOrder() {
         String s = getLaneOrder();
-        changeLaneOrder(s.substring(1) + s.charAt(0));
+        applyLaneOrder(LANE_ORDER, s.substring(1) + s.charAt(0));
+        if (DP_MODE.get()) {
+            String s2 = getLaneOrder2();
+            applyLaneOrder(LANE_ORDER_2, s2.substring(1) + s2.charAt(0));
+        }
     }
 
     /**
@@ -211,6 +262,10 @@ public class RandomTrainerMenu {
      */
     public static void shiftRightLaneOrder() {
         String s = getLaneOrder();
-        changeLaneOrder(s.charAt(s.length() - 1) + s.substring(0, s.length() - 1));
+        applyLaneOrder(LANE_ORDER, s.charAt(s.length() - 1) + s.substring(0, s.length() - 1));
+        if (DP_MODE.get()) {
+            String s2 = getLaneOrder2();
+            applyLaneOrder(LANE_ORDER_2, s2.charAt(s2.length() - 1) + s2.substring(0, s2.length() - 1));
+        }
     }
 }
