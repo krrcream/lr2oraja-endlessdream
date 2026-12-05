@@ -77,7 +77,19 @@ public class TimbreConverter {
     }
 
     public static void setEnabled(boolean value) {
+        boolean previous = enabled;
         enabled = value;
+        if (previous != value) {
+            EFFECT_GENERATION.incrementAndGet();
+        }
+    }
+
+    /** 开关代次：开关变化后旧的 AudioCache 键不再命中。 */
+    private static final java.util.concurrent.atomic.AtomicInteger EFFECT_GENERATION =
+            new java.util.concurrent.atomic.AtomicInteger();
+
+    static int getEffectGeneration() {
+        return EFFECT_GENERATION.get();
     }
 
     /**
@@ -618,35 +630,107 @@ public class TimbreConverter {
         if (inRate == outRate) {
             return source.clone();
         }
-        final int outLen = (int) Math.round((double) source.length * outRate / inRate);
-        final float[] out = new float[outLen];
-        final double step = (double) inRate / outRate;
-        final double cutoff = 0.5 * Math.min(inRate, outRate) * 0.96;
-        final double fc = cutoff / inRate;
-        final int taps = 12;
+        long key = ((long) inRate << 32) | (outRate & 0xffffffffL);
+        return RESAMPLERS.computeIfAbsent(key, k -> new Polyphase(inRate, outRate)).apply(source);
+    }
 
-        for (int n = 0; n < outLen; n++) {
-            final double position = n * step;
-            final int center = (int) Math.floor(position);
-            final double frac = position - center;
-            double sum = 0.0;
-            double weightSum = 0.0;
-            for (int t = -taps; t <= taps; t++) {
-                int index = center + t;
-                if (index < 0 || index >= source.length) {
-                    continue;
+    private static final Map<Long, Polyphase> RESAMPLERS = new ConcurrentHashMap<>();
+
+    /** scipy.signal.resample_poly(..., window=('kaiser', 5.0)) 的等价实现。 */
+    private static final class Polyphase {
+        private final int up;
+        private final int down;
+        private final int nPreRemove;
+        private final float[][] coefficients;
+
+        Polyphase(int inRate, int outRate) {
+            int gcd = gcd(inRate, outRate);
+            this.up = outRate / gcd;
+            this.down = inRate / gcd;
+            int maxRate = Math.max(up, down);
+            int halfLen = 10 * maxRate;
+            float[] filter = firwinLowpass(2 * halfLen + 1, 1.0 / maxRate, 5.0);
+            int nPrePad = down - (halfLen % down);
+            this.nPreRemove = (halfLen + nPrePad) / down;
+            int paddedLength = nPrePad + filter.length;
+            this.coefficients = new float[up][];
+            for (int phase = 0; phase < up; phase++) {
+                int count = paddedLength > phase ? (paddedLength - 1 - phase) / up + 1 : 0;
+                float[] coeff = new float[count];
+                for (int q = 0; q < count; q++) {
+                    int index = phase + q * up;
+                    if (index >= nPrePad) {
+                        coeff[q] = filter[index - nPrePad] * up;
+                    }
                 }
-                double d = t - frac;
-                double h = d == 0.0 ? 2.0 * fc : Math.sin(2.0 * Math.PI * fc * d) / (Math.PI * d);
-                double window = 0.42 + 0.5 * Math.cos(Math.PI * d / taps)
-                        + 0.08 * Math.cos(2.0 * Math.PI * d / taps);
-                double weight = h * window;
-                sum += source[index] * weight;
-                weightSum += weight;
+                coefficients[phase] = coeff;
             }
-            out[n] = weightSum != 0.0 ? (float) (sum / weightSum) : 0f;
+        }
+
+        float[] apply(float[] source) {
+            final int nIn = source.length;
+            final int nOut = (int) (((long) nIn * up + down - 1) / down);
+            final float[] out = new float[nOut];
+            for (int m = 0; m < nOut; m++) {
+                long base = (long) (nPreRemove + m) * down;
+                int phase = (int) (base % up);
+                long baseIndex = base / up;
+                float[] coeff = coefficients[phase];
+                double sum = 0.0;
+                for (int q = 0; q < coeff.length; q++) {
+                    long index = baseIndex - q;
+                    if (index >= 0 && index < nIn) {
+                        sum += source[(int) index] * coeff[q];
+                    }
+                }
+                out[m] = (float) sum;
+            }
+            return out;
+        }
+    }
+
+    private static int gcd(int a, int b) {
+        return b == 0 ? a : gcd(b, a % b);
+    }
+
+    /** scipy.signal.firwin 低通 + 对称 Kaiser 窗。 */
+    private static float[] firwinLowpass(int numTaps, double cutoff, double beta) {
+        double[] filter = new double[numTaps];
+        double mid = (numTaps - 1) / 2.0;
+        double sum = 0.0;
+        for (int i = 0; i < numTaps; i++) {
+            double m = i - mid;
+            double sinc = m == 0.0 ? 1.0 : Math.sin(Math.PI * cutoff * m) / (Math.PI * cutoff * m);
+            double value = cutoff * sinc * kaiserWindow(i, numTaps, beta);
+            filter[i] = value;
+            sum += value;
+        }
+        float[] out = new float[numTaps];
+        for (int i = 0; i < numTaps; i++) {
+            out[i] = (float) (filter[i] / sum);
         }
         return out;
+    }
+
+    private static double kaiserWindow(int index, int length, double beta) {
+        double alpha = (length - 1) / 2.0;
+        double ratio = (index - alpha) / alpha;
+        double value = 1.0 - ratio * ratio;
+        return besselI0(beta * Math.sqrt(Math.max(0.0, value))) / besselI0(beta);
+    }
+
+    private static double besselI0(double x) {
+        double sum = 1.0;
+        double term = 1.0;
+        double half = x / 2.0;
+        for (int k = 1; k < 64; k++) {
+            term *= (half / k) * (half / k);
+            sum += term;
+            if (term < 1e-15 * sum) {
+                break;
+            }
+        }
+        return sum;
     }
 
     // ------------------------------------------------------------------

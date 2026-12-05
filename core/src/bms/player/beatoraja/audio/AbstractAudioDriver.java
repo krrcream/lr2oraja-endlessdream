@@ -829,6 +829,9 @@ public abstract class AbstractAudioDriver<T> implements AudioDriver {
 		 */
 		public final String directName;
 
+		/** 加载时的音色转换开关代次；开关变化后旧缓存不再复用。 */
+		private final int timbreGeneration = TimbreConverter.getEffectGeneration();
+
 		public AudioKey(Resource resource, Note n) {
 			this(resource.key(), resource, n, null, 0, 0, null);
 		}
@@ -851,13 +854,14 @@ public abstract class AbstractAudioDriver<T> implements AudioDriver {
 		public boolean equals(Object o) {
 			if (o instanceof AudioKey) {
 				final AudioKey key = (AudioKey) o;
-				return this.key.equals(key.key) && start == key.start && duration == key.duration;
+				return this.key.equals(key.key) && start == key.start && duration == key.duration
+						&& timbreGeneration == key.timbreGeneration;
 			}
 			return false;
 		}
 		
 		public int hashCode() {
-			return java.util.Objects.hash(key, start, duration);
+			return java.util.Objects.hash(key, start, duration, timbreGeneration);
 		}
 
 		private void release() {

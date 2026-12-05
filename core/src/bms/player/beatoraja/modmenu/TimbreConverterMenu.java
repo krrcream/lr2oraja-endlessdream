@@ -30,6 +30,8 @@ public class TimbreConverterMenu {
             ImGui.checkbox("Enable", ENABLED);
             TimbreConverter.setEnabled(ENABLED.get());
             ImGui.textDisabled("Applies to chart keysounds loaded after enabling.");
+            ImGui.textDisabled("Takes effect on the next chart load; Quick Retry will not change.");
+            ImGui.textDisabled("Loading is much slower while enabled (several seconds per song, longer on slow CPUs).");
             ImGui.textDisabled(">5 s audio is processed without Demucs stem separation.");
         }
         ImGui.end();
