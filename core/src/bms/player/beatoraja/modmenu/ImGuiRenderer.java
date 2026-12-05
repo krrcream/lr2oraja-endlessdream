@@ -38,18 +38,18 @@ public class ImGuiRenderer {
     private static InputProcessor tmpProcessor;
 
     private static ImBoolean SHOW_MOD_MENU = new ImBoolean(false);
-    private static ImBoolean SHOW_SPDP_CONVERT = new ImBoolean(false);
-    private static ImBoolean SHOW_RANDOM_TRAINER = new ImBoolean(false);
-    private static ImBoolean SHOW_FREQ_PLUS = new ImBoolean(false);
-    private static ImBoolean SHOW_JUDGE_TRAINER = new ImBoolean(false);
-    private static ImBoolean SHOW_GAUGE_TRAINER = new ImBoolean(false);
+    static ImBoolean SHOW_SPDP_CONVERT = new ImBoolean(false);
+    static ImBoolean SHOW_RANDOM_TRAINER = new ImBoolean(false);
+    static ImBoolean SHOW_FREQ_PLUS = new ImBoolean(false);
+    static ImBoolean SHOW_JUDGE_TRAINER = new ImBoolean(false);
+    static ImBoolean SHOW_GAUGE_TRAINER = new ImBoolean(false);
     private static ImBoolean SHOW_SONG_MANAGER = new ImBoolean(false);
     private static ImBoolean SHOW_DOWNLOAD_MENU = new ImBoolean(false);
     private static ImBoolean SHOW_SKIN_WIDGET_MANAGER = new ImBoolean(false);
     private static ImBoolean SHOW_PERFORMANCE_MONITOR = new ImBoolean(false);
     private static ImBoolean SHOW_SKIN_MENU = new ImBoolean(false);
     private static ImBoolean SHOW_MISC_SETTING = new ImBoolean(false);
-    private static ImBoolean SHOW_CHART_RADAR_SETTINGS = new ImBoolean(false);
+    static ImBoolean SHOW_CHART_RADAR_SETTINGS = new ImBoolean(false);
 
 
     public static void init() {
@@ -118,13 +118,7 @@ public class ImGuiRenderer {
         if (SHOW_MOD_MENU.get()) {
             ImGui.begin("Endless Dream", ImGuiWindowFlags.AlwaysAutoResize);
 
-            ChartRadarMenu.renderEnableCheckbox();
-            ImGui.checkbox("Show Chart Radar Settings", SHOW_CHART_RADAR_SETTINGS);
-            ImGui.checkbox("Show SPDP Convert Window", SHOW_SPDP_CONVERT);
-            ImGui.checkbox("Show Rate Modifier Window", SHOW_FREQ_PLUS);
-            ImGui.checkbox("Show Random Trainer Window", SHOW_RANDOM_TRAINER);
-            ImGui.checkbox("Show Judge Trainer Window", SHOW_JUDGE_TRAINER);
-            ImGui.checkbox("Show Gauge Trainer Window", SHOW_GAUGE_TRAINER);
+            ImGui.checkbox("krrcream mod", KrrcreamModMenu.SHOW_KRRCREAM_MOD);
             if (ImGui.checkbox("Show Skin Configuration Window", SHOW_SKIN_MENU)) { SkinMenu.invalidate(); }
             ImGui.checkbox("Show Skin Widget Manager Window", SHOW_SKIN_WIDGET_MANAGER);
             ImGui.checkbox("Show Song Manager Window", SHOW_SONG_MANAGER);
@@ -135,6 +129,9 @@ public class ImGuiRenderer {
             }
             ImGui.checkbox("Show Misc Setting Window", SHOW_MISC_SETTING);
 
+            if (KrrcreamModMenu.SHOW_KRRCREAM_MOD.get()) {
+                KrrcreamModMenu.show();
+            }
             if (SHOW_SPDP_CONVERT.get()) {
                 SPDPConvertMenu.show(SHOW_SPDP_CONVERT);
             }
