@@ -65,6 +65,9 @@ public class GdxSoundDriver extends AbstractAudioDriver<Sound> {
 				return getKeySound(new PCMHandleStream(name + ext));
 			case ".ogg":
 			case ".mp3":
+				if (TimbreConverter.isEnabled()) {
+					return getKeySound(new PCMHandleStream(name + ext));
+				}
 				return getKeySound(Gdx.files.internal(name + ext));
 		}
 		return null;
@@ -82,10 +85,11 @@ public class GdxSoundDriver extends AbstractAudioDriver<Sound> {
 
 	@Override
 	protected Sound getKeySound(final PCM pcm) {
+		final PCM processed = TimbreConverter.convert(pcm);
 		return Gdx.audio.newSound(new FileHandleStream("tempwav.wav") {
 			@Override
 			public InputStream read() {
-				return new WavFileInputStream(pcm);
+				return new WavFileInputStream(processed);
 			}
 
 			@Override
@@ -271,7 +275,8 @@ public class GdxSoundDriver extends AbstractAudioDriver<Sound> {
 		@Override
 		public InputStream read() {
 			try {
-				return new WavFileInputStream(PCM.load(p,GdxSoundDriver.this));
+				return new WavFileInputStream(TimbreConverter.convert(PCM.load(p, GdxSoundDriver.this),
+						p.getFileName() != null ? p.getFileName().toString() : null));
 			} catch (Exception e) {
 				e.printStackTrace();
 			}

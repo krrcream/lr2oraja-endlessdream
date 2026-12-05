@@ -87,12 +87,13 @@ public class PortAudioDriver extends AbstractAudioDriver<PCM> implements Runnabl
 
 	@Override
 	protected PCM getKeySound(Path p) {
-		return PCM.load(p.toString(), this);
+		return TimbreConverter.convert(PCM.load(p.toString(), this),
+				p.getFileName() != null ? p.getFileName().toString() : null);
 	}
 
 	@Override
 	protected PCM getKeySound(PCM pcm) {
-		return pcm;
+		return TimbreConverter.convert(pcm);
 	}
 
 	@Override
