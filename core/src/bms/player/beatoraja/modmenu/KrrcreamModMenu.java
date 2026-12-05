@@ -25,6 +25,7 @@ public class KrrcreamModMenu {
             ImGui.checkbox("Show Random Trainer Window", ImGuiRenderer.SHOW_RANDOM_TRAINER);
             ImGui.checkbox("Show Judge Trainer Window", ImGuiRenderer.SHOW_JUDGE_TRAINER);
             ImGui.checkbox("Show Gauge Trainer Window", ImGuiRenderer.SHOW_GAUGE_TRAINER);
+            ImGui.checkbox("Show Timbre Converter Window", ImGuiRenderer.SHOW_TIMBRE_CONVERTER);
         }
         ImGui.end();
     }

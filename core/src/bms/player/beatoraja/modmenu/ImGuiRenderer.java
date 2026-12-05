@@ -43,6 +43,7 @@ public class ImGuiRenderer {
     static ImBoolean SHOW_FREQ_PLUS = new ImBoolean(false);
     static ImBoolean SHOW_JUDGE_TRAINER = new ImBoolean(false);
     static ImBoolean SHOW_GAUGE_TRAINER = new ImBoolean(false);
+    static ImBoolean SHOW_TIMBRE_CONVERTER = new ImBoolean(false);
     private static ImBoolean SHOW_SONG_MANAGER = new ImBoolean(false);
     private static ImBoolean SHOW_DOWNLOAD_MENU = new ImBoolean(false);
     private static ImBoolean SHOW_SKIN_WIDGET_MANAGER = new ImBoolean(false);
@@ -131,6 +132,9 @@ public class ImGuiRenderer {
 
             if (KrrcreamModMenu.SHOW_KRRCREAM_MOD.get()) {
                 KrrcreamModMenu.show();
+            }
+            if (SHOW_TIMBRE_CONVERTER.get()) {
+                TimbreConverterMenu.show(SHOW_TIMBRE_CONVERTER);
             }
             if (SHOW_SPDP_CONVERT.get()) {
                 SPDPConvertMenu.show(SHOW_SPDP_CONVERT);
