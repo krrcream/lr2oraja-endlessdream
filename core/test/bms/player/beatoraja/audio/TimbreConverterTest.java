@@ -44,7 +44,7 @@ class TimbreConverterTest {
         long start = System.nanoTime();
         PCM output;
         try {
-            output = TimbreConverter.convert(input, "0002.wav");
+            output = convertChart(input, "0002.wav");
         } finally {
             TimbreConverter.setEnabled(false);
         }
@@ -80,7 +80,7 @@ class TimbreConverterTest {
         long start = System.nanoTime();
         PCM output;
         try {
-            output = TimbreConverter.convert(input, "0001.wav");
+            output = convertChart(input, "0001.wav");
         } finally {
             TimbreConverter.setEnabled(false);
         }
@@ -98,5 +98,14 @@ class TimbreConverterTest {
         rms = Math.sqrt(rms / converted.length);
         assertTrue(rms > 0.01 && rms < 0.5, "rms=" + rms + ", elapsed=" + elapsed + " ms");
         System.out.println("TimbreConverter long: " + elapsed + " ms, rms=" + rms);
+    }
+
+    private static PCM convertChart(PCM pcm, String name) {
+        TimbreConverter.beginChartLoad();
+        try {
+            return TimbreConverter.convert(pcm, name);
+        } finally {
+            TimbreConverter.endChartLoad();
+        }
     }
 }

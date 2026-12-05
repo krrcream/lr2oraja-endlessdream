@@ -653,6 +653,17 @@ public abstract class AbstractAudioDriver<T> implements AudioDriver {
 			super(maxgen);
 		}
 
+		/** 谱面键音从这里加载；在此标记转换范围，菜单/系统音效不经过本缓存。 */
+		@Override
+		public T get(AudioKey key) {
+			TimbreConverter.beginChartLoad();
+			try {
+				return super.get(key);
+			} finally {
+				TimbreConverter.endChartLoad();
+			}
+		}
+
 		private ObjectMap<String, PCM> pcmMap = new ObjectMap<String, PCM>();
 
 		private T loadSlice(AudioKey key) {

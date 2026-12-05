@@ -64,7 +64,7 @@ public class GdxSoundDriver extends AbstractAudioDriver<Sound> {
 				return getKeySound(new PCMHandleStream(name + ext));
 			case ".ogg":
 			case ".mp3":
-				if (TimbreConverter.isEnabled()) {
+				if (TimbreConverter.isChartConversionActive()) {
 					return getKeySound(new PCMHandleStream(name + ext));
 				}
 				return getKeySound(Gdx.files.internal(name + ext));

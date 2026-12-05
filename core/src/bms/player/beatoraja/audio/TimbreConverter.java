@@ -81,13 +81,32 @@ public class TimbreConverter {
     }
 
     /**
+     * 谱面键音加载深度。只有 AudioCache 加载的谱面键音会被转换，
+     * 菜单/系统音效（soundmap）不经过这里。
+     */
+    private static final ThreadLocal<Integer> CHART_LOAD_DEPTH = ThreadLocal.withInitial(() -> 0);
+
+    static void beginChartLoad() {
+        CHART_LOAD_DEPTH.set(CHART_LOAD_DEPTH.get() + 1);
+    }
+
+    static void endChartLoad() {
+        int depth = CHART_LOAD_DEPTH.get();
+        CHART_LOAD_DEPTH.set(depth > 1 ? depth - 1 : 0);
+    }
+
+    static boolean isChartConversionActive() {
+        return enabled && CHART_LOAD_DEPTH.get() > 0;
+    }
+
+    /**
      * 对单个 PCM 执行完整的 STFT-SFV1 转换；失败时原样返回，不影响播放。
      *
      * @param pcm  已解码并按驱动格式转换过的 PCM
      * @param name 键音文件名，仅用于瞬态/抖动的固定随机种子
      */
     public static PCM convert(PCM pcm, String name) {
-        if (!enabled || pcm == null) {
+        if (!isChartConversionActive() || pcm == null) {
             return pcm;
         }
         try {
@@ -118,7 +137,7 @@ public class TimbreConverter {
      * 没有文件名可用时（切片、LDJ 直读）按 PCM 内容派生稳定种子。
      */
     public static PCM convert(PCM pcm) {
-        if (!enabled || pcm == null) {
+        if (!isChartConversionActive() || pcm == null) {
             return pcm;
         }
         return convert(pcm, contentName(pcm));
